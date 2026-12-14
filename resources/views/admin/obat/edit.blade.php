@@ -15,6 +15,11 @@
             @error('kemasan') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
         <div>
+            <label for="stok" class="mb-1 block text-sm font-semibold">Stok</label>
+            <input id="stok" name="stok" type="number" min="0" step="1" value="{{ old('stok', $obat->stok) }}" required class="input input-bordered w-full">
+            @error('stok') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+        </div>
+        <div>
             <label for="harga" class="mb-1 block text-sm font-semibold">Harga</label>
             <input id="harga" name="harga" type="number" min="0" step="0.01" value="{{ old('harga', $obat->harga) }}" required class="input input-bordered w-full">
             @error('harga') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

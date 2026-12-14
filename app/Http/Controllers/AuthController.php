@@ -19,6 +19,8 @@ class AuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+
             $user = Auth::user();
             if ($user->role === 'admin') {
                 return redirect()->route('admin.dashboard');
@@ -29,7 +31,9 @@ class AuthController extends Controller
             }
         }
 
-        return back()->withErrors(['email', 'Email atau password salah']);
+        return back()
+            ->withErrors(['email' => 'Email atau password salah'])
+            ->onlyInput('email');
     }
 
     public function showRegister()

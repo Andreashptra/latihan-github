@@ -11,7 +11,8 @@ class PasienController extends Controller
 {
     public function index()
     {
-        $pasiens = User::where('role', 'pasien')->with('poli')->get();
+        $pasiens = User::where('role', 'pasien')->orderBy('nama')->get();
+
         return view('admin.pasien.index', compact('pasiens'));
     }
 
@@ -22,70 +23,59 @@ class PasienController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nama' => 'required|string|max:255',
-            'alamat' => 'required|string',
-            'no_ktp' => 'required|string|max:16|unique:users,no_ktp',
-            'no_hp' => 'required|string|max:15',
-            'email' => 'required|string|email|unique:users,email',
-            'password' => 'required|string|min:6',
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string'],
+            'no_ktp' => ['required', 'string', 'max:16', 'unique:users,no_ktp'],
+            'no_hp' => ['required', 'string', 'max:15'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6'],
         ]);
 
-        User::create([
-            'nama' => $request->nama,
-            'alamat' => $request->alamat,
-            'no_ktp' => $request->no_ktp,
-            'no_hp' => $request->no_hp,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'pasien',
-        ]);
+        $validated['password'] = Hash::make($validated['password']);
+        $validated['role'] = 'pasien';
 
-        return redirect()->route('pasien.index')->with('message', 'Data Pasien berhasil di Tambah>')->with('type', 'success');
+        User::create($validated);
+
+        return redirect()->route('pasien.index')->with('success', 'Data pasien berhasil ditambahkan.');
     }
 
     public function edit(User $pasien)
     {
+        abort_unless($pasien->role === 'pasien', 404);
+
         return view('admin.pasien.edit', compact('pasien'));
     }
 
     public function update(Request $request, User $pasien)
     {
-        $request->validate([
-            'nama' => 'required|string|max:255',
-            'alamat' => 'required|string',
-            'no_ktp' => 'required|string|max:16|unique:users,no_ktp,' . $pasien->id,
-            'no_hp' => 'required|string|max:15',
-            'email' => 'required|string|email|unique:users,email,' . $pasien->id,
-            'password' => 'required|string|min:6',
+        abort_unless($pasien->role === 'pasien', 404);
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string'],
+            'no_ktp' => ['required', 'string', 'max:16', 'unique:users,no_ktp,' . $pasien->id],
+            'no_hp' => ['required', 'string', 'max:15'],
+            'email' => ['required', 'email', 'unique:users,email,' . $pasien->id],
+            'password' => ['nullable', 'string', 'min:6'],
         ]);
 
-        $updateData = [
-            'nama' => $request->nama,
-            'alamat' => $request->alamat,
-            'no_ktp' => $request->no_ktp,
-            'no_hp' => $request->no_hp,
-            'email' => $request->email,
-        ];
-
-        if ($request->filled('password')) {
-            $pasien->password = Hash::make($request->password);
+        if (!empty($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']);
         }
 
-        $pasien->update($updateData);
+        $pasien->update($validated);
 
-        return redirect()
-            ->route('pasien.index')
-            ->with('message', 'Data Pasien berhasil di Ubah>')
-            ->with('type', 'success');
+        return redirect()->route('pasien.index')->with('success', 'Data pasien berhasil diperbarui.');
     }
 
     public function destroy(User $pasien)
     {
+        abort_unless($pasien->role === 'pasien', 404);
         $pasien->delete();
-        return redirect()
-            ->route('pasien.index')
-            ->with('message', 'Data Pasien berhasil dihapus')
-            ->with('type', 'success');
+
+        return redirect()->route('pasien.index')->with('success', 'Data pasien berhasil dihapus.');
     }
 }

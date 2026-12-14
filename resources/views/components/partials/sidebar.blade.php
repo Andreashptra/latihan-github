@@ -105,10 +105,20 @@
                 Jadwal Periksa
             </a>
 
+            <a href="{{ route('periksa-pasien.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('periksa-pasien.*') ? $active : $inactive }}">
+                <i class="fas fa-notes-medical w-4 text-center"></i>
+                Periksa Pasien
+            </a>
+
+            <a href="{{ route('riwayat-pasien.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('riwayat-pasien.*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Pasien
+            </a>
+
         </div>
         @endif
-
-    </div>
 
      {{-- ================= PASIEN ================= --}}
         @if(request()->is('pasien*'))
@@ -125,10 +135,30 @@
              Dashboard Pasien
             </a>
 
+            <a href="{{ route('pasien.daftar') }}"
+                class="{{ request()->routeIs('pasien.daftar*') ? $baseLink . ' ' . $active : $baseLink . ' ' . $inactive }}">
+                <i class="fas fa-calendar-check w-4 text-center"></i>
+                Daftar Poli
+            </a>
+
+            <a href="{{ route('pasien.riwayat.index') }}"
+                class="{{ request()->routeIs('pasien.riwayat.*') ? $baseLink . ' ' . $active : $baseLink . ' ' . $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Pendaftaran
+            </a>
+
         </div>
         @endif
 
+    </div>
 
+    <div class="px-3 pb-4">
+        <a href="{{ route('profile.edit') }}"
+            class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+            <i class="fas fa-user-gear w-4 text-center"></i>
+            Profil & Ganti Password
+        </a>
+    </div>
 
     {{-- ================= LOGOUT ================= --}}
     <div class="p-4 border-t border-white/10">

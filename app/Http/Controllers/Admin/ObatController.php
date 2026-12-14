@@ -34,6 +34,7 @@ class ObatController extends Controller
         $validated = $request->validate([
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['required', 'string', 'max:100'],
+            'stok' => ['required', 'integer', 'min:0'],
             'harga' => ['required', 'numeric', 'min:0'],
         ]);
 
@@ -58,6 +59,7 @@ class ObatController extends Controller
         $validated = $request->validate([
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['required', 'string', 'max:100'],
+            'stok' => ['required', 'integer', 'min:0'],
             'harga' => ['required', 'numeric', 'min:0'],
         ]);
 

@@ -22,8 +22,8 @@ class AdminPoliController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_poli' => 'required',
-            'keterangan' => 'nullable',
+            'nama_poli' => ['required', 'string', 'max:255'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         Poli::create($validated);
@@ -39,8 +39,8 @@ class AdminPoliController extends Controller
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'nama_poli' => 'required',
-            'keterangan' => 'nullable',
+            'nama_poli' => ['required', 'string', 'max:255'],
+            'keterangan' => ['nullable', 'string'],
         ]);
 
         $poli = Poli::findOrFail($id);
