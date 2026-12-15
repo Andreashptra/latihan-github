@@ -8,6 +8,7 @@ use App\Models\Obat;
 use App\Models\Periksa;
 use App\Models\Poli;
 use App\Models\User;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -41,6 +42,26 @@ class ClinicRequirementsTest extends TestCase
             ->assertSessionHasErrors([
                 'email' => 'Email atau password salah',
             ]);
+    }
+
+    public function test_seeded_accounts_can_log_in_with_their_initial_credentials(): void
+    {
+        $this->seed(UserSeeder::class);
+
+        $accounts = [
+            ['email' => 'admin@gmail.com', 'password' => 'admin', 'dashboard' => 'admin.dashboard'],
+            ['email' => 'dokter@gmail.com', 'password' => 'dokter', 'dashboard' => 'dokter.dashboard'],
+            ['email' => 'pasien@gmail.com', 'password' => 'pasien', 'dashboard' => 'pasien.dashboard'],
+        ];
+
+        foreach ($accounts as $account) {
+            $this->post(route('login'), [
+                'email' => $account['email'],
+                'password' => $account['password'],
+            ])->assertRedirect(route($account['dashboard']));
+
+            $this->post(route('logout'));
+        }
     }
 
     public function test_admin_can_open_and_submit_the_add_poli_form(): void
@@ -130,11 +151,18 @@ class ClinicRequirementsTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->put(route('profile.password.update'), [
-                'current_password' => 'salah',
-                'password' => 'password-baru-123',
-                'password_confirmation' => 'password-baru-123',
-            ])
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Dashboard Dokter')
+            ->assertSee('Jadwal Periksa')
+            ->assertSee('Riwayat Pasien')
+            ->assertSee('Profil & Ganti Password', false);
+
+        $this->put(route('profile.password.update'), [
+            'current_password' => 'salah',
+            'password' => 'password-baru-123',
+            'password_confirmation' => 'password-baru-123',
+        ])
             ->assertSessionHasErrors('current_password');
 
         $this->put(route('profile.password.update'), [
@@ -144,6 +172,39 @@ class ClinicRequirementsTest extends TestCase
         ])->assertRedirect(route('profile.edit'));
 
         $this->assertTrue(Hash::check('password-baru-123', $user->fresh()->password));
+        $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Dashboard Dokter')
+            ->assertSee('Jadwal Periksa');
+
+        $this->post(route('logout'))->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'password-baru-123',
+        ])->assertRedirect(route('dokter.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_profile_page_keeps_navigation_for_each_user_role(): void
+    {
+        $menus = [
+            'admin' => ['Dashboard Admin', 'Manajemen Poli', 'Manajemen Obat'],
+            'dokter' => ['Dashboard Dokter', 'Jadwal Periksa', 'Periksa Pasien'],
+            'pasien' => ['Dashboard Pasien', 'Daftar Poli', 'Riwayat Pendaftaran'],
+        ];
+
+        foreach ($menus as $role => $labels) {
+            $user = $this->createUser($role, "{$role}-profile-menu@example.test");
+
+            $response = $this->actingAs($user)->get(route('profile.edit'))->assertOk();
+
+            foreach ($labels as $label) {
+                $response->assertSee($label);
+            }
+        }
     }
 
     public function test_admin_can_download_medicine_exports(): void
